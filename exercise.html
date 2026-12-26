@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebSport</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="vendor/mediapipe-pose/pose.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main>
+    <a href="index.html">← All exercises</a>
+    <h1 id="title"></h1>
+    <p id="hint"></p>
+    <div class="controls">
+      <button class="button" id="camera">Start camera</button>
+      <label class="button secondary">Use a video file<input id="file" type="file" accept="video/*"></label>
+      <button class="button secondary" id="reset">Reset</button>
+    </div>
+    <p id="message" role="status" data-state="idle">Start the camera or choose a video</p>
+    <div class="stage">
+      <canvas id="canvas" width="640" height="480"></canvas>
+      <dl>
+        <div><dt>Reps</dt><dd id="reps">0</dd></div>
+        <div><dt>Joint angle</dt><dd id="angle">–</dd></div>
+      </dl>
+    </div>
+    <video id="video" muted playsinline></video>
+  </main>
+</body>
+</html>

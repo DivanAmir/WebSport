@@ -1,138 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://code.jquery.com/jquery-3.6.0.slim.js"
-        integrity="sha256-HwWONEZrpuoh951cQD1ov2HUK5zA5DwJ1DNUXaM6FsY=" crossorigin="anonymous"></script>
-    <script src="anime.js"></script>
-    <style>
-        body{
-            margin: 0;
-            padding: 0;
-        }
-        section {
-            display: flex;
-            justify-content: center;
-            flex-direction: column;
-            align-items: center;
-            height: 90vh;
-        }
-
-        .button {
-            outline: none;
-            padding: 24px 48px;
-            font-size: 40px;
-            color: white;
-            background-color: blue;
-            border-radius: 12px;
-            margin-bottom: 20px;
-        }
-
-        a {
-         text-decoration: none;
-        }
-        .image{
-            height: 100px;
-            width: 30;
-
-        }
-        .ball{
-            width: 21%;
-            height: 335px;
-            background-image: url("ball.png");
-
-        }
-        .idk{
-            width: 21%;
-            height: 335px;
-            background-color: aqua;
-
-
-        }
-        .particles{
-            display: flex;
-            justify-content: space-around;
-            z-index: -1;
-            width: 100%;
-        }
-    </style>
-    <title>Document</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WebSport</title>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
-   
-    <section>
-        <div class = "particles">
-            <div class="image ball">
-    
-            </div>
-            <div class="image dumbbell ball">
-        
-            </div>
-            <div class="image idk ball">
-        
-            </div>
-        </div>
-
-        <div>
-            <a href="arms.html">
-                <div class="button">
-                    О нас
-                </div>           
-            </a>
-    
-            <a href="arms.html">
-                <div class="button">
-                    Отжимания
-                </div>           
-            </a>
-    
-            <a href="arms.html">
-                <div class="button">
-                    Приседания
-                </div>           
-            </a>
-        </div>
-        
-
-
-    </section>
-    <script>
-//         $('body').on('load', function () {
-//         anime({
-//         targets: '.image',
-//         width: 80,
-//         // left: function() { 
-//         //     return anime.random(50, window.innerWidth - 50); 
-//         // }, 
-//         // top: function() { 
-//         //     return anime.random(50, window.innerHeight - 50); 
-//         // }, 
-//         // scale: function() { return anime.random(2, 4); },
-//         // borderRadius: function(){ return(anime.random(1, 100) + '%' ) },
-
-//     })
-// })
-    $('.idk').on('click', function () {
-        debugger
-        anime({
-        targets: '.idk',
-        translateX: 250,
-        // left: function() { 
-        //     return anime.random(50, window.innerWidth - 50); 
-        // }, 
-        // top: function() { 
-        //     return anime.random(50, window.innerHeight - 50); 
-        // }, 
-        // scale: function() { return anime.random(2, 4); },
-        // borderRadius: function(){ return(anime.random(1, 100) + '%' ) },
-
-    })
-    
-})
-
-    </script>
+  <main class="home">
+    <h1>WebSport</h1>
+    <p>Counts your reps and checks your form through the webcam. The video never leaves your device.</p>
+    <nav>
+      <a class="button" href="exercise.html?type=pushup">Push-ups</a>
+      <a class="button" href="exercise.html?type=squat">Squats</a>
+    </nav>
+  </main>
 </body>
 </html>
