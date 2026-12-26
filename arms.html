@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils_3d/control_utils_3d.js"
+    crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+  <script src="NN/pose.js" crossorigin="anonymous"></script>
+  <style>
+    h2, p {
+      text-align: center;
+    }
+    .container {
+      margin: 0 auto;
+
+      display: flex;
+      /* flex-direction: column; */
+      align-items: center;
+      justify-content: space-around;
+    }
+
+    .input_video {
+      margin: 2%;
+    }
+    .indicator {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background-color: #ebebeb;
+    }
+    .rez {
+      text-align: center;
+      font-size: 22px;
+    }
+  </style>
+</head>
+
+<body>
+    <h2>Project Name: WebSport</h2>
+    <p class="text">Поставь руку под прямым углом</p>
+    <div class="container">
+      <video class="input_video"></video>
+      <div class="indicator"></div>
+      <canvas class="output_canvas" width="640px" height="400px"></canvas>
+    </div>
+    <p class="rez"></p>
+
+  <script type="module">
+    const videoElement = document.getElementsByClassName('input_video')[0];
+    const canvasElement = document.getElementsByClassName('output_canvas')[0];
+    const indicator = document.getElementsByClassName('indicator')[0];
+    const canvasCtx = canvasElement.getContext('2d');
+    let text = document.getElementsByClassName('text')[0];
+    let body = document.getElementsByTagName('body')[0];
+    let coords = [];
+
+
+    // Это для получения угла мз косинуса между векторами. возвращает угол в градусах
+    function calc_cos([x1,y1], [x2,y2]) {
+            
+            let vec_a = [x1, y1];
+            let vec_b = [x2, y2];
+            let verh = vec_a[0]*vec_b[0] + vec_a[1]*vec_b[1];
+            let niz1 = Math.sqrt(vec_a[0]**2+vec_a[1]**2);
+            let niz2 = Math.sqrt(vec_b[0]**2+vec_b[1]**2);
+            let cos = verh / (niz1 * niz2);
+            let deg = Math.acos(cos) * (180 / Math.PI);
+            
+            return deg
+        }
+
+
+    function onResults(results) {
+      // Рисование
+      canvasCtx.save();
+      canvasCtx.clearRect(0, 0, canvasElement.width, canvasElement.height);
+
+      // Выделение объекта на изображении
+
+      canvasCtx.globalCompositeOperation = 'source-in';
+      canvasCtx.fillStyle = '#00FF00';
+      canvasCtx.fillRect(0, 0, canvasElement.width, canvasElement.height);
+
+      // Only overwrite missing pixels.
+      canvasCtx.globalCompositeOperation = 'destination-atop';
+      canvasCtx.drawImage(
+        results.image, 0, 0, canvasElement.width, canvasElement.height);
+
+      canvasCtx.globalCompositeOperation = 'source-over';
+      drawConnectors(canvasCtx, results.poseLandmarks, POSE_CONNECTIONS, { color: 'gray', lineWidth: 4 });
+      drawLandmarks(canvasCtx, results.poseLandmarks , {color: 'black', lineWidth: 2});
+      coords = [];
+      coords.push(results.poseLandmarks);
+
+      let new_coords = coords[0];
+      let right_shoulder = new_coords[12];
+      let right_elbow = new_coords[14];
+      let right_wrist = new_coords[16];
+      let vec_a = [right_shoulder['x'] - right_elbow['x'], right_shoulder['y'] - right_elbow['y']];
+      let vec_b = [right_wrist['x'] - right_elbow['x'], right_wrist['y'] - right_elbow['y']];
+      // console.log("vector a:" + vec_a)
+      // console.log("vector b:" + vec_b)
+
+
+      // let cos = (vec_a[0] * vec_b[0] + vec_a[1] * vec_b[1]) / (Math.sqrt(vec_a[0]*vec_a[0] + vec_a[1]*vec_a[1]) + Math.sqrt(vec_b[0]*vec_b[0] + vec_b[1]*vec_b[1]));
+      // console.log("cos:" + cos)
+
+      // let deg = Math.acos(cos) * (180 / Math.PI);
+      // console.log("deg" + deg)
+
+      let cos = calc_cos(vec_a, vec_b);
+      document.getElementsByClassName('rez')[0].innerHTML = cos;
+
+      indicator.style.backgroundColor = "#ebebeb";
+      text.innerText = "Поставь руку под прямым углом";
+
+      try {
+        if ((cos < 100) && (cos > 80)) {
+          indicator.style.backgroundColor = "green";
+          text.innerText = "Похоже вы держите руку под углом 90 градусов.";
+        } else if ((cos < 190) && (cos > 160) ) {
+          indicator.style.backgroundColor = "yellow";
+          text.innerText = "Похоже вы держите руку под углом 180 градусов.";
+        } else {
+          indicator.style.backgroundColor = "#ebebeb";
+          text.innerText = "Поставь руку под прямым углом";
+        };
+      }
+      catch (err) {
+        text.innerHTML = err.message;
+      }
+      canvasCtx.restore();
+    }
+
+    // Распознавание нейросетью картинки
+    const pose = new Pose({
+      locateFile: (file) => {
+
+        return `NN/${file}`;
+      }
+    });
+    pose.setOptions({
+      modelComplexity: 1,
+      smoothLandmarks: true,
+      enableSegmentation: false,
+      smoothSegmentation: true,
+      minDetectionConfidence: 0.5,
+      minTrackingConfidence: 0.5
+    });
+    pose.onResults(onResults);
+
+    // Подключение к камере
+    const camera = new Camera(videoElement, {
+      onFrame: async () => {
+        await pose.send({ image: videoElement });
+      },
+      width: 640,
+      height: 400
+    });
+    camera.start();
+  </script>
+</body>
+
+</html>
